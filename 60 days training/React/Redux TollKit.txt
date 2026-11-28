@@ -1,0 +1,166 @@
+Redux TollKit
+-------------------
+
+redux intall cmd - npm install @reduxjs/toolkit react-redux
+
+step 1:
+
+   create a store.js file
+ 
+default code :
+
+import { configureStore } from "@reduxjs/toolkit";
+import taskSliceReducer from "./taskSlice"
+
+export const store=configureStore({
+    reducer: {
+        task:taskSliceReducer
+    }
+})
+
+-----------------------------------------------------------------------------------------
+step 2 :
+
+        create a Slice file (taskSlice.js)
+    default code :
+
+   import { createSlice } from "@reduxjs/toolkit";
+
+const taskSlice=createSlice({
+    name: "task",
+    initialState:{
+        users:[],
+        filteredUser:[]
+    },
+
+    reducers:{
+        addTask(state,action){
+            console.log(action.payload);
+            state.users.push(action.payload)
+        },
+
+        filterTask(state,action){
+
+            const searchName=action.payload.toLowerCase().trim();
+ 
+            if(searchName===""){
+                state.filteredUser=[...state.users]
+ 
+                return
+            }
+            state.filteredUser= state.users.filter((user)=>
+               user.name.toLowerCase().includes(searchName)
+            )
+        },
+        removeTask(state,action){
+
+            state.users=state.users.filter((user)=>user.id!==action.payload);
+            state.filteredUser=state.users
+        }
+    }
+})
+
+export default taskSlice.reducer;
+export let {addTask,removeTask,filterTask}=taskSlice.actions
+---------------------------------------------------------------------------------------------
+step 3:
+ 
+assign a provider to main.js fail
+
+defult code :
+
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+import {Provider}from "react-redux"
+import { store } from './store/store.js'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+
+    <Provider store={store}>
+          <App />
+    </Provider>
+ 
+  </StrictMode>,
+)
+------------------------------------------------------------------------------------
+step 4:
+--------
+   set the data from component using useDispatch() method.
+   --------------------------------------------------------
+     import { useContext, useEffect } from "react";
+import { shareData } from "./UserForm";
+import { useDispatch } from "react-redux"
+import {addTask} from "../store/taskSlice"
+function UserItem() {
+    const getUserData = useContext(shareData);
+
+    let dispatch=useDispatch();
+    useEffect(() => {
+        if (getUserData) {
+            dispatch(addTask(getUserData))
+ 
+        }
+    }, [getUserData]);
+
+    return (
+        <div></div>
+    );
+}
+export default UserItem
+
+----------------------------------------------------------------------------
+step 5
+--------
+      Get the data from taskSlice.js using useSelector() method.
+
+
+       import { useEffect, useState } from "react"
+import '../css/userList.css'
+import SearchUser from "./SearchUser"
+import { useDispatch } from "react-redux"
+import {useSelector} from  "react-redux"
+import { filterTask, removeTask } from "../store/taskSlice"
+
+function UserList() {
+
+    const [user, setUser] = useState([])
+    const [searchName, setSearchName]=useState("");
+
+    let dispatch=useDispatch();
+    useEffect(()=>{
+        dispatch(filterTask(searchName));
+    },[searchName,dispatch])
+
+    let filterUser=useSelector((state)=> {return state.task.filteredUser})
+    useEffect(() => {
+ 
+        setUser(filterUser)
+    }, [])
+
+    function deleteUser(id){
+
+        dispatch(removeTask(id))
+    }
+
+    return (
+        <>
+            <SearchUser searchName={setSearchName}/>
+            <div className="user-list">
+            {!user?(<p>Loding...</p>):( filterUser.map((user) => (
+                <div key={user.id}>
+                    <h1>{user?.name}</h1>
+                    <p>{user?.email}</p>
+                    <button onClick={()=>deleteUser(user.id)}>Delete</button>
+
+
+                </div>)
+
+            ))}
+        </div></>
+    );
+}
+
+export default UserList
