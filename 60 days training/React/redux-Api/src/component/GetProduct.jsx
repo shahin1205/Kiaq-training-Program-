@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
-import {fetchProduct} from '../store/productSlice';
+import {deleteProduct, fetchProduct} from '../store/productSlice';
 import { useEffect } from 'react';
 
 function GetProduct(){
@@ -8,8 +8,13 @@ function GetProduct(){
     const { items, loading, error } = useSelector((state) => state.products);
 
     useEffect(()=>{
-        dispatch(fetchProduct())
+        
+        console.log(dispatch(fetchProduct()))
     },[dispatch]);
+
+    const handleDelete = (id) => {
+        dispatch(deleteProduct(id));
+    };
 
     if(loading) return <p>Loading Products</p>;
     if(error) return <p>Error : {error}</p>
@@ -20,6 +25,9 @@ function GetProduct(){
             <div key={product.id}>
                 <h2>{product.title}</h2>
                 <p>{product.price}</p>
+                <button onClick={() => handleDelete(product.id)}>
+                        Delete
+                    </button>
             </div>
         )
             
