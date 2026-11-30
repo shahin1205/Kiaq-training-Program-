@@ -19,7 +19,7 @@ export const addProduct = createAsyncThunk(
     'products/addProduct',
     async (product, { rejectWithValue }) => {
         try {
-            const response = await axios.post(`${API_URL}/add`, product);
+            const   response = await axios.post(`${API_URL}/add`, product);
             return response.data;
         } catch (error) {
             return rejectWithValue(error.response?.data?.message || 'Unable to add employee.');

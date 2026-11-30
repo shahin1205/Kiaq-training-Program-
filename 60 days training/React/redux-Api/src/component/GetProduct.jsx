@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import {deleteProduct, fetchProduct} from '../store/productSlice';
 import { useEffect } from 'react';
+import '../css/getcomponent.css'
 
 function GetProduct(){
 
@@ -20,9 +21,10 @@ function GetProduct(){
     if(error) return <p>Error : {error}</p>
 
     return(
-        <>
+        <div className='product-list'>
         {items.map((product)=> (
-            <div key={product.id}>
+            <div className="product-card" key={product.id}>
+                <img className='image' src={product.images} alt="" />
                 <h2>{product.title}</h2>
                 <p>{product.price}</p>
                 <button onClick={() => handleDelete(product.id)}>
@@ -32,7 +34,7 @@ function GetProduct(){
         )
             
         )}
-        </>
+        </div>
     )
 }
 

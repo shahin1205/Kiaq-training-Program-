@@ -19,11 +19,13 @@ function AddProduct(){
     return(
         <>
         <form action="" onSubmit={productForm}>
-            <label htmlFor="title">title</label>
+            <label htmlFor="title">Title</label>
             <input id="title" type="text" placeholder="product name" value={product.title}
              onChange={event=> setProduct({...product, title:event.target.value}) } />
              <label htmlFor="price">Price</label>
              <input id="price" type="number" placeholder="price" value={product.price} onChange={event=>setProduct({...product, price:event.target.value})}/>
+             <label htmlFor="image">Image URL</label>
+             <input id="image" type="text" placeholder="URL" value={product.images} onChange={event=>setProduct({...product, images:event.target.value})}/>
              <button type="submit">submit</button>
         </form>
         </>
