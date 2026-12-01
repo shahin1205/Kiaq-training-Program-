@@ -10,7 +10,7 @@ export const fetchProduct = createAsyncThunk(
             const response = await axios.get(API_URL);
             return response.data;
         } catch (error) {
-            return rejectWithValue(error.response?.data?.massage || 'Unable to load employees. Is the API server running?');
+            return rejectWithValue(error.response?.data?.message || 'Unable to load employees. Is the API server running?');
         }
     }
 );
