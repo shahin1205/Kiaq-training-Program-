@@ -1,0 +1,445 @@
+Productslice
+-----------------------------------
+
+
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axios from "axios";
+
+const API_URL = "https://dummyjson.com/products";
+
+// GET
+export const fetchProduct = createAsyncThunk(
+    "products/fetchProduct",
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await axios.get(API_URL);
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data?.message || "Unable to load products."
+            );
+        }
+    }
+);
+
+// ADD
+export const addProduct = createAsyncThunk(
+    "products/addProduct",
+    async (product, { rejectWithValue }) => {
+        try {
+            const response = await axios.post(`${API_URL}/add`, product);
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data?.message || "Unable to add product."
+            );
+        }
+    }
+);
+
+// UPDATE
+export const updateProduct = createAsyncThunk(
+    "products/updateProduct",
+    async ({ id, product }, { rejectWithValue }) => {
+        try {
+            const response = await axios.patch(`${API_URL}/${id}`, product);
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data?.message || "Unable to update product."
+            );
+        }
+    }
+);
+
+// DELETE
+export const deleteProduct = createAsyncThunk(
+    "products/deleteProduct",
+    async (id, { rejectWithValue }) => {
+        try {
+            const response = await axios.delete(`${API_URL}/${id}`);
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data?.message || "Unable to delete product."
+            );
+        }
+    }
+);
+
+const productSlice = createSlice({
+    name: "products",
+
+    initialState: {
+        items: [],
+        loading: false,
+        error: null,
+        editingProduct: null
+    },
+
+    reducers: {
+        setEditingProduct: (state, action) => {
+            state.editingProduct = action.payload;
+        },
+
+        clearEditingProduct: (state) => {
+            state.editingProduct = null;
+        }
+    },
+
+    extraReducers: (builder) => {
+        builder
+
+            // GET
+            .addCase(fetchProduct.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(fetchProduct.fulfilled, (state, action) => {
+                state.loading = false;
+                state.items = action.payload.products;
+            })
+            .addCase(fetchProduct.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload || action.error.message;
+            })
+
+            // ADD
+            .addCase(addProduct.fulfilled, (state, action) => {
+                state.items.push(action.payload);
+                state.error = null;
+            })
+            .addCase(addProduct.rejected, (state, action) => {
+                state.error = action.payload || action.error.message;
+            })
+
+            // UPDATE
+            .addCase(updateProduct.fulfilled, (state, action) => {
+                const index = state.items.findIndex(
+                    (product) => product.id === action.payload.id
+                );
+
+                if (index !== -1) {
+                    state.items[index] = action.payload;
+                }
+
+                state.editingProduct = null;
+                state.error = null;
+            })
+            .addCase(updateProduct.rejected, (state, action) => {
+                state.error = action.payload || action.error.message;
+            })
+
+            // DELETE
+            .addCase(deleteProduct.fulfilled, (state, action) => {
+                state.items = state.items.filter(
+                    (product) => product.id !== action.payload.id
+                );
+            })
+            .addCase(deleteProduct.rejected, (state, action) => {
+                state.error = action.payload || action.error.message;
+            });
+    }
+});
+
+export const { setEditingProduct, clearEditingProduct } =
+    productSlice.actions;
+
+export default productSlice.reducer;
+
+--------------------------------------
+AddProduct
+--------------------------------------
+
+
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
+import {
+    addProduct,
+    updateProduct,
+    clearEditingProduct
+} from "../store/productSlice";
+
+function AddProduct() {
+
+    const [product, setProduct] = useState({
+        title: "",
+        price: "",
+        image: ""
+    });
+
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
+    const editingProduct = useSelector(
+        (state) => state.products.editingProduct
+    );
+
+    // Fill form automatically
+    useEffect(() => {
+
+        if (editingProduct) {
+            setProduct({
+                title: editingProduct.title || "",
+                price: String(editingProduct.price ?? ""),
+                image: editingProduct.images?.[0] || ""
+            });
+        } else {
+            setProduct({
+                title: "",
+                price: "",
+                image: ""
+            });
+        }
+
+    }, [editingProduct]);
+
+    const handleChange = (event) => {
+        setProduct({
+            ...product,
+            [event.target.name]: event.target.value
+        });
+    };
+
+    const productForm = async (event) => {
+
+        event.preventDefault();
+
+        if (!product.title.trim() || !product.price.trim()) {
+            return;
+        }
+
+        const productData = {
+            title: product.title,
+            price: Number(product.price),
+            images: product.image.trim() ? [product.image.trim()] : []
+        };
+
+        try {
+
+            if (editingProduct) {
+
+                // UPDATE
+                await dispatch(
+                    updateProduct({
+                        id: editingProduct.id,
+                        product: productData
+                    })
+                ).unwrap();
+
+                alert("Product Updated Successfully");
+
+                dispatch(clearEditingProduct());
+
+            } else {
+
+                // ADD
+                await dispatch(addProduct(productData)).unwrap();
+
+                alert("Product Added Successfully");
+            }
+
+            setProduct({
+                title: "",
+                price: "",
+                image: ""
+            });
+
+            navigate("/products");
+
+        } catch (error) {
+            console.log(error);
+            alert(error);
+        }
+    };
+
+    return (
+        <>
+            <form onSubmit={productForm}>
+
+                <h2>
+                    {editingProduct ? "Update Product" : "Add Product"}
+                </h2>
+
+                <label htmlFor="title">Title</label>
+
+                <input
+                    id="title"
+                    name="title"
+                    type="text"
+                    placeholder="Product name"
+                    value={product.title}
+                    onChange={handleChange}
+                />
+
+                <label htmlFor="price">Price</label>
+
+                <input
+                    id="price"
+                    name="price"
+                    type="number"
+                    placeholder="Price"
+                    value={product.price}
+                    onChange={handleChange}
+                />
+
+                <label htmlFor="image">Image URL</label>
+
+                <input
+                    id="image"
+                    name="image"
+                    type="text"
+                    placeholder="Image URL"
+                    value={product.image}
+                    onChange={handleChange}
+                />
+
+                <button type="submit">
+                    {editingProduct ? "Update Product" : "Add Product"}
+                </button>
+
+            </form>
+        </>
+    );
+}
+
+export default AddProduct;
+
+--------------------------------
+GetProduct
+--------------------------------
+
+
+import { useDispatch, useSelector } from "react-redux";
+import {
+    deleteProduct,
+    fetchProduct,
+    setEditingProduct
+} from "../store/productSlice";
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import "../css/getcomponent.css";
+import SearchProduct from "./SearchProduct";
+
+function GetProduct() {
+
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
+    const { items, loading, error } = useSelector(
+        (state) => state.products
+    );
+
+    const [searchProduct, setSearchProduct] = useState("");
+
+    useEffect(() => {
+        dispatch(fetchProduct());
+    }, [dispatch]);
+
+    // DELETE
+    const handleDelete = (id) => {
+        dispatch(deleteProduct(id));
+    };
+
+    // UPDATE
+    const handleUpdate = (product) => {
+
+        dispatch(setEditingProduct(product));
+
+        navigate("/add-product");
+    };
+
+    const filterProduct = items.filter((product) =>
+        product.title.toLowerCase().includes(
+            searchProduct.toLowerCase()
+        )
+    );
+
+    if (loading) return <p>Loading Products</p>;
+
+    if (error) return <p>Error: {error}</p>;
+
+    return (
+        <>
+            <SearchProduct onSearch={setSearchProduct} />
+
+            <div className="product-list">
+
+                {filterProduct.length === 0 ? (
+                    <p>Product not found</p>
+                ) : (
+
+                    filterProduct.map((product) => (
+
+                        <div className="product-card" key={product.id}>
+
+                            <img
+                                className="image"
+                                src={product.images?.[0]}
+                                alt={product.title}
+                            />
+
+                            <h2>{product.title}</h2>
+
+                            <p>Rs. {product.price}</p>
+
+                            <button
+                                onClick={() => handleDelete(product.id)}
+                            >
+                                Delete
+                            </button>
+
+                            <button
+                                onClick={() => handleUpdate(product)}
+                            >
+                                Update
+                            </button>
+
+                        </div>
+                    ))
+                )}
+
+            </div>
+        </>
+    );
+}
+
+export default GetProduct;
+
+
+-----------------------------------------
+App.jsx
+------------------------------------------
+
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import GetProduct from "./components/GetProduct";
+import AddProduct from "./components/AddProduct";
+
+function App() {
+
+    return (
+        <BrowserRouter>
+
+            <Routes>
+
+                <Route path="/" element={<GetProduct />} />
+
+                <Route path="/products" element={<GetProduct />} />
+
+                <Route path="/add-product" element={<AddProduct />} />
+
+            </Routes>
+
+        </BrowserRouter>
+    );
+}
+
+export default App;
+
+npm install react-router-dom
