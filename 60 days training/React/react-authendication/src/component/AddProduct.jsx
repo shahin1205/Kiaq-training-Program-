@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { addProduct } from "../store/productSlice";
-
+import Layout from '../components/Layout'
 function AddProduct(){
 
     const [product,setProduct]=useState({title:'' ,price:''})
@@ -17,7 +17,7 @@ function AddProduct(){
     }
 
     return(
-        <>
+        <Layout>
         <form action="" onSubmit={productForm}>
             <label htmlFor="title">Title</label>
             <input id="title" type="text" placeholder="product name" value={product.title}
@@ -28,7 +28,7 @@ function AddProduct(){
              <input id="image" type="text" placeholder="URL" value={product.images} onChange={event=>setProduct({...product, images:event.target.value})}/>
              <button type="submit">submit</button>
         </form>
-        </>
+        </Layout>
     )
 }
 

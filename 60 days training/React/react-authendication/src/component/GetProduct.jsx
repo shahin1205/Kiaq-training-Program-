@@ -3,6 +3,7 @@ import {deleteProduct, fetchProduct} from '../store/productSlice';
 import { useEffect, useState } from 'react';
 import '../css/getcomponent.css'
 import SearchProduct from './SearchProduct';
+import Layout from '../components/Layout'
 
 function GetProduct(){
 
@@ -30,7 +31,7 @@ function GetProduct(){
     if(error) return <p>Error : {error}</p>
 
     return(
-        <>
+        <Layout>
         <SearchProduct onSearch={setSearchProduct} />
         <div className='product-list'>
             
@@ -47,7 +48,7 @@ function GetProduct(){
             
         )}
         </div>
-        </>
+        </Layout>
     )
 }
 
