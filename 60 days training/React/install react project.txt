@@ -181,4 +181,24 @@ json run cmd - npx json-server --watch db.json
                    </>
                     );
              }
+-----------------------------------------------------------------------------------------------------
+useMemo
+
+   * It is used to optimize expensive calculation 
+   * It recalculation the value only when the dependencies changed 
+   * It store the calculated result between renders 
+   * it is commonly used for filtering, sorting, searching, and mathematical calculation 
+
+useCallback
+    * It helps to avoid creating a new function on every render
+    * It returns the same function reference until its dependencies change
+    * It is useful when passing functions from parent components to child components 
+    * It is commonly used whit react.memo to prevent unnecessary child component re-render
+
+React.memo
+    * It is used to memoize a component 
+    * It prevents unnecessary child component re-renders when the parent component re-renders and the child props remain  unchanged 
+    * if the props change, the child component re-renders
+    * It is commonly used to optimize performance in parent and child component structures     
+
 
