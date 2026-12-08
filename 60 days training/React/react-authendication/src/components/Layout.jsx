@@ -15,7 +15,7 @@ export default function Layout({ children }) {
     <div className="app-shell">
       <header className="topbar">
         <div>
-          <div className="brand">Employee Portal</div>
+          <div className="brand">Product Portal</div>
           <div className="welcome">Welcome, {session?.user?.name}</div>
         </div>
         <button className="logout-btn" onClick={handleLogout}>Logout</button>

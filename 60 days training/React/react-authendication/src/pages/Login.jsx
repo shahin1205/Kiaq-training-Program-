@@ -29,8 +29,8 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="logo">EP</div>
-        <h1>Employee Portal</h1>
-        <p className="muted">Sign in to manage employee information.</p>
+        <h1>Product Portal</h1>
+        {/* <p className="muted">Sign in to manage employee information.</p> */}
 
         <form onSubmit={submit} className="form">
           <label>Email
