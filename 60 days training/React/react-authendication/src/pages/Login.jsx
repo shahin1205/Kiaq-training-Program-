@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-
+import '../css/login.css'
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
