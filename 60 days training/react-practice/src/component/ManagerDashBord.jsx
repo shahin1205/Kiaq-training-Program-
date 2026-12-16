@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux';
 import { addCourse, deleteCourse, getCourse } from '../store/Userslice';
 import { useNavigate } from 'react-router-dom';
+import "../css/ManagerDashBord.css"
 
 const ManagerDashBord = () => {
     const dispatch=useDispatch()

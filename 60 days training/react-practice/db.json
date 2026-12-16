@@ -2,11 +2,29 @@
   "users": [
     {
       "name": "Raja",
-      "email": "raja@gamil.com",
+      "email": "raja@gmail.com",
       "role": "student",
       "password": "Raja123",
       "cPassword": "Raja123",
-      "id": "N2hWM8TFlkE"
+      "addcoursetoStudent": [
+        {
+          "courseName": "Java ",
+          "price": "50000",
+          "duration": "6 month",
+          "discription": "It is a good course",
+          "id": "SffgcrezMVQ"
+        }
+      ],
+      "id": "jm_PUwXqboc"
+    },
+    {
+      "name": "shahin",
+      "email": "shahin@gmail.com",
+      "role": "manager",
+      "password": "Shahin123",
+      "cPassword": "Shahin123",
+      "addcoursetoStudent": [],
+      "id": "rRPAupZeSYY"
     }
   ],
   "course": [
@@ -23,6 +41,13 @@
       "duration": "3 month",
       "discription": "Marvellous course",
       "id": "9CuGBceSTJM"
+    },
+    {
+      "courseName": "Java Script",
+      "price": "10000",
+      "duration": "1 month",
+      "discription": "it is good class",
+      "id": "yA1jK_0yNrI"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

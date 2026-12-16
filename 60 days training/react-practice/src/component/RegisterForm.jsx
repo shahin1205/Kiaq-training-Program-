@@ -3,6 +3,7 @@ import { useDispatch,useSelector } from 'react-redux'
 import{useForm} from 'react-hook-form'
 import { registerUser } from '../store/Userslice';
 import { useNavigate } from 'react-router-dom';
+import "../css/RegisterForm.css"
 const RegisterForm = () => {
 
     const dispatch=useDispatch();
@@ -12,10 +13,12 @@ const RegisterForm = () => {
     const{register,handleSubmit,watch,formState:{errors}}=useForm()
 
     const submitForm=(data)=>{
-
+        const updateUser={
+            ...data,addcoursetoStudent:[]
+        }
         
-        console.log(data)
-        dispatch(registerUser(data))
+        console.log(updateUser)
+        dispatch(registerUser(updateUser))
         alert("Register Successfull")
     }
 
@@ -72,7 +75,7 @@ const RegisterForm = () => {
         <div>
             <label htmlFor="">Confirm Password</label>
             <input type="cPassword" 
-            {...register("cPassword",{required:"confir passw                           ord is required",
+            {...register("cPassword",{required:"confir password is required",
                 validate:(value)=>value===watch("password"),
                 // pattern:{
                 //     value:/^[A-Z][a-z0-9]+$/
