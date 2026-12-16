@@ -1,0 +1,29 @@
+{
+  "users": [
+    {
+      "name": "Raja",
+      "email": "raja@gamil.com",
+      "role": "student",
+      "password": "Raja123",
+      "cPassword": "Raja123",
+      "id": "N2hWM8TFlkE"
+    }
+  ],
+  "course": [
+    {
+      "courseName": "Java ",
+      "price": "50000",
+      "duration": "6 month",
+      "discription": "It is a good course",
+      "id": "SffgcrezMVQ"
+    },
+    {
+      "courseName": "Python ",
+      "price": "20000",
+      "duration": "3 month",
+      "discription": "Marvellous course",
+      "id": "9CuGBceSTJM"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
